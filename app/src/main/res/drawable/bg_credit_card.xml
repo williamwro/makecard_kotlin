@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base Gradient - Financial Emerald Metallic -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="135"
+                android:centerX="35%"
+                android:startColor="#166534"
+                android:centerColor="#0F7D40"
+                android:endColor="#052E16"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Metallic Shine Effect -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="45"
+                android:endColor="#25FFFFFF"
+                android:startColor="#00FFFFFF"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Bottom Highlight -->
+    <item android:top="180dp">
+        <shape android:shape="rectangle">
+            <corners android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp" />
+            <solid android:color="#12FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Card Border -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#35FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

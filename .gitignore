@@ -1,0 +1,34 @@
+# Built application files and binaries
+*.apk
+*.aar
+*.ap_
+*.aab
+*.zip
+app/release/
+
+# Gradle build outputs & caches
+.gradle/
+build/
+app/build/
+**/build/
+
+# Android Studio / IntelliJ IDEA / Kotlin caches
+.idea/
+*.iml
+.kotlin/
+
+# Local configuration file (contains SDK path and API keys)
+local.properties
+
+# Credentials and secret configuration files
+google-services.json
+app/google-services.json
+fabric.properties
+app/fabric.properties
+
+# Log files & OS metadata
+*.log
+.DS_Store
+.DS_Store?
+ehthumbs.db
+Thumbs.db

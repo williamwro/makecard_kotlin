@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="6dp">
+
+    <LinearLayout
+        android:id="@+id/layout_User"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@drawable/boxuser"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/imageViewUser"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="@string/cartao"
+            android:src="@drawable/baseline_person_outline_24"
+            app:tint="#0b3c24" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:background="#D0DCD5" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/TvRotuloUsuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/toma_sans_regular"
+                android:textColor="#0b3c24"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="ANA PAULA ALVES DE OLIVEIRA" />
+
+            <TextView
+                android:id="@+id/tvCartao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/toma_sans_regular"
+                android:textColor="#660b3c24"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="3558 8964 45" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnDeleteUser"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Excluir usuário"
+            android:src="@drawable/baseline_delete_24"
+            app:tint="#f26522" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

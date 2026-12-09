@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_saldo_assoc"
+        android:icon="@drawable/ic_attach_money_black_24dp"
+        android:title="@string/menu_saldo" />
+    <item
+        android:id="@+id/nav_extrato_assoc"
+        android:icon="@drawable/ic_view_list_black_24dp"
+        android:title="@string/menu_extrato" />
+    <item
+        android:id="@+id/nav_convenios_assoc"
+        android:icon="@drawable/ic_baseline_shopping_cart_24"
+        android:title="@string/menu_convenios" />
+    <item
+        android:id="@+id/nav_qrcode_assoc"
+        android:icon="@drawable/ic_qrcode_36pt_2x"
+        android:title="@string/menu_qrcode" />
+    <item
+        android:id="@+id/nav_dados_assoc"
+        android:icon="@drawable/ic_person_outline_black_24dp"
+        android:title="@string/meusdados" />
+</menu>

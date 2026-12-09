@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seed Brand Green -->
+    <color name="seed">#0F7D40</color>
+
+    <!-- Light Theme Palette -->
+    <color name="md_theme_light_primary">#0F7D40</color>
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#DCFCE7</color>
+    <color name="md_theme_light_onPrimaryContainer">#022C16</color>
+    <color name="md_theme_light_secondary">#166534</color>
+    <color name="md_theme_light_onSecondary">#FFFFFF</color>
+    <color name="md_theme_light_secondaryContainer">#F0FDF4</color>
+    <color name="md_theme_light_onSecondaryContainer">#052E16</color>
+    <color name="md_theme_light_tertiary">#0D9488</color>
+    <color name="md_theme_light_onTertiary">#FFFFFF</color>
+    <color name="md_theme_light_tertiaryContainer">#CCFBF1</color>
+    <color name="md_theme_light_onTertiaryContainer">#115E59</color>
+    <color name="md_theme_light_error">#DC2626</color>
+    <color name="md_theme_light_errorContainer">#FEE2E2</color>
+    <color name="md_theme_light_onError">#FFFFFF</color>
+    <color name="md_theme_light_onErrorContainer">#991B1B</color>
+    <color name="md_theme_light_background">#F8FAFC</color>
+    <color name="md_theme_light_onBackground">#0F172A</color>
+    <color name="md_theme_light_surface">#FFFFFF</color>
+    <color name="md_theme_light_onSurface">#0F172A</color>
+    <color name="md_theme_light_surfaceVariant">#F1F5F9</color>
+    <color name="md_theme_light_onSurfaceVariant">#475569</color>
+    <color name="md_theme_light_outline">#CBD5E1</color>
+    <color name="md_theme_light_outlineVariant">#E2E8F0</color>
+    <color name="md_theme_light_inverseOnSurface">#F8FAFC</color>
+    <color name="md_theme_light_inverseSurface">#1E293B</color>
+    <color name="md_theme_light_inversePrimary">#4ADE80</color>
+    <color name="md_theme_light_shadow">#000000</color>
+    <color name="md_theme_light_surfaceTint">#0F7D40</color>
+    <color name="md_theme_light_scrim">#000000</color>
+
+    <!-- Dark Theme Palette -->
+    <color name="md_theme_dark_primary">#4ADE80</color>
+    <color name="md_theme_dark_onPrimary">#022C16</color>
+    <color name="md_theme_dark_primaryContainer">#064E2E</color>
+    <color name="md_theme_dark_onPrimaryContainer">#BBF7D0</color>
+    <color name="md_theme_dark_secondary">#86EFAC</color>
+    <color name="md_theme_dark_onSecondary">#052E16</color>
+    <color name="md_theme_dark_secondaryContainer">#14532D</color>
+    <color name="md_theme_dark_onSecondaryContainer">#DCFCE7</color>
+    <color name="md_theme_dark_tertiary">#2DD4BF</color>
+    <color name="md_theme_dark_onTertiary">#042F2C</color>
+    <color name="md_theme_dark_tertiaryContainer">#115E59</color>
+    <color name="md_theme_dark_onTertiaryContainer">#CCFBF1</color>
+    <color name="md_theme_dark_error">#F87171</color>
+    <color name="md_theme_dark_errorContainer">#7F1D1D</color>
+    <color name="md_theme_dark_onError">#450A0A</color>
+    <color name="md_theme_dark_onErrorContainer">#FEE2E2</color>
+    <color name="md_theme_dark_background">#0F172A</color>
+    <color name="md_theme_dark_onBackground">#F8FAFC</color>
+    <color name="md_theme_dark_surface">#1E293B</color>
+    <color name="md_theme_dark_onSurface">#F8FAFC</color>
+    <color name="md_theme_dark_surfaceVariant">#334155</color>
+    <color name="md_theme_dark_onSurfaceVariant">#94A3B8</color>
+    <color name="md_theme_dark_outline">#64748B</color>
+    <color name="md_theme_dark_outlineVariant">#334155</color>
+    <color name="md_theme_dark_inverseOnSurface">#0F172A</color>
+    <color name="md_theme_dark_inverseSurface">#F8FAFC</color>
+    <color name="md_theme_dark_inversePrimary">#0F7D40</color>
+    <color name="md_theme_dark_shadow">#000000</color>
+    <color name="md_theme_dark_surfaceTint">#4ADE80</color>
+    <color name="md_theme_dark_scrim">#000000</color>
+
+    <color name="start_color">#0F7D40</color>
+    <color name="mid_color">#166534</color>
+    <color name="end_color">#022C16</color>
+    <color name="white">#FFFFFF</color>
+</resources>
