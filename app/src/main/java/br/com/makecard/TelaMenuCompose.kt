@@ -247,35 +247,5 @@ fun iniciarCompose(
     }
 }
 
-// Helper Composable to render arbitrary Android Drawable XML resources (such as layer-list or shape drawables)
-// within Jetpack Compose Image components without throwing IllegalArgumentException.
 @Composable
-private fun rememberDrawablePainter(@DrawableRes id: Int): Painter {
-    val context = LocalContext.current
-    val drawable: Drawable? = remember(id, context) {
-        try {
-            context.getDrawable(id)
-        } catch (e: Exception) {
-            null
-        }
-    }
-    return remember(drawable) {
-        object : Painter() {
-            override val intrinsicSize: Size
-                get() = if (drawable != null && drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0) {
-                    Size(drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat())
-                } else {
-                    Size.Unspecified
-                }
-
-            override fun DrawScope.onDraw() {
-                drawable?.let {
-                    it.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                    drawIntoCanvas { canvas ->
-                        it.draw(canvas.nativeCanvas)
-                    }
-                }
-            }
-        }
-    }
-}
+private fun rememberDrawablePainter(@DrawableRes id: Int): Painter = br.com.makecard.ui.components.rememberMakecardDrawablePainter(id = id)

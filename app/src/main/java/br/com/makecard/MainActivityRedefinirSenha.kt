@@ -2,20 +2,52 @@ package br.com.makecard
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
+import android.view.Gravity
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.Insets
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import br.com.makecard.ui.components.MakecardPrimaryButton
+import br.com.makecard.ui.components.MakecardTopBar
+import br.com.makecard.ui.components.MakecardWaveBackground
+import br.com.makecard.ui.components.rememberMakecardDrawablePainter
+import br.com.makecard.ui.theme.MakecardDarkGreen
+import br.com.makecard.ui.theme.MakecardTheme
 import com.android.volley.AuthFailureError
 import com.android.volley.NetworkError
 import com.android.volley.ParseError
-import com.android.volley.Request
 import com.android.volley.RequestQueue
 import com.android.volley.ServerError
 import com.android.volley.TimeoutError
@@ -31,8 +63,6 @@ import com.thecode.aestheticdialogs.DialogType
 import com.thecode.aestheticdialogs.OnDialogClickListener
 import org.json.JSONException
 import org.json.JSONObject
-import java.util.HashMap
-import java.util.Properties
 import java.util.Random
 import javax.mail.Authenticator
 import javax.mail.Message
@@ -46,12 +76,6 @@ import javax.mail.internet.MimeMessage
 class MainActivityRedefinirSenha : AppCompatActivity() {
 
     var mensagemEmail: String? = null
-    private lateinit var btnRedefinir: Button
-    private lateinit var btnConfirmarEmail: Button
-    private lateinit var btnAutenticar: Button
-    private lateinit var editEmailRedefinir: EditText
-    private lateinit var editTitular: EditText
-
     private var requestQueue: RequestQueue? = null
     var senhaApp: String? = null
     var emailApp: String? = null
@@ -64,84 +88,78 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
     var usuarioLocals: List<Usuario_local>? = null
     var senhaAssoc: String? = null
 
+    private var emailState by mutableStateOf("")
+    private var titularState by mutableStateOf("")
+    private var isEmailEnabled by mutableStateOf(true)
+    private var isConfirmarEmailEnabled by mutableStateOf(true)
+    private var isAutenticarEnabled by mutableStateOf(false)
+    private var isRedefinirEnabled by mutableStateOf(false)
+    private var isLoading by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main_redefinir_senha)
-
-        val root = findViewById<android.view.View>(R.id.scrollRedefiniSenha)
-        root?.let { v ->
-            ViewCompat.setOnApplyWindowInsetsListener(v) { view, insets ->
-                val statusBarInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-                val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-                val bottomPadding = maxOf(imeInsets.bottom, insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
-                view.setPadding(view.paddingLeft, statusBarInsets.top, view.paddingRight, bottomPadding)
-                insets
-            }
-        }
-
-        btnRedefinir = findViewById(R.id.btnRedefinir)
-        editEmailRedefinir = findViewById(R.id.editEmailRedefinir)
-        btnConfirmarEmail = findViewById(R.id.btnConfirmarEmail)
-        btnAutenticar = findViewById(R.id.btnAutenticar)
-        editTitular = findViewById(R.id.editTitular)
-
-        val intent = intent
-        val toolbar = findViewById<Toolbar>(R.id.toolbar_menu)
-        setSupportActionBar(toolbar)
-
-        btnAutenticar.isEnabled = false
-        btnRedefinir.isEnabled = false
-        editTitular.isEnabled = false
-
-        supportActionBar?.apply {
-            setDisplayHomeAsUpEnabled(true)
-            val drawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_arrow_back_black_24dp, null)
-            setHomeAsUpIndicator(drawable)
-            setDisplayShowHomeEnabled(true)
-            title = "MAKECARD"
-        }
 
         mAuth = FirebaseAuth.getInstance()
         mUser = mAuth?.currentUser
-
-        btnConfirmarEmail.setOnClickListener {
-            buscaSenha(intent.getStringExtra("cartao"))
-        }
-
-        btnAutenticar.setOnClickListener {
-            val emailStr = emailApp
-            val senhaStr = senhaApp
-            if (emailStr != null && senhaStr != null) {
-                mAuth?.signInWithEmailAndPassword(emailStr, senhaStr)?.addOnCompleteListener { task ->
-                    mUser = mAuth?.currentUser
-                    if (task.isSuccessful && mUser != null) {
-                        reautenticar(mUser, emailStr)
-                        btnAutenticar.isEnabled = false
-                        btnRedefinir.isEnabled = true
-                    } else {
-                        val error = task.exception?.message ?: "Erro na autenticação"
-                        Toast.makeText(this@MainActivityRedefinirSenha, error, Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        }
-
-        btnRedefinir.setOnClickListener {
-            val random = Random()
-            val randomNum = random.nextInt((999999 - 111111) + 1) + 111111
-            val novasenha = randomNum.toString()
-            val emailDestino = editEmailRedefinir.text.toString().trim()
-
-            mUser?.let { currentUser ->
-                redefinirSenha(currentUser, novasenha, emailDestino, matricula, empregador)
-            }
-        }
 
         myAppDatabase = RoomDB.getInstance(applicationContext)
         usuarioLocals = myAppDatabase?.usuario_localDao()?.all
         usuarioLocals?.let { list ->
             for (usr in list) {
                 senhaAssoc = usr.senhaassoc
+            }
+        }
+
+        val cartaoExtra = intent.getStringExtra("cartao")
+
+        setContent {
+            MakecardTheme {
+                RedefinirSenhaScreen(
+                    email = emailState,
+                    onEmailChange = { emailState = it },
+                    titular = titularState,
+                    isEmailEnabled = isEmailEnabled,
+                    isConfirmarEmailEnabled = isConfirmarEmailEnabled,
+                    isAutenticarEnabled = isAutenticarEnabled,
+                    isRedefinirEnabled = isRedefinirEnabled,
+                    isLoading = isLoading,
+                    onBackClick = { onSupportNavigateUp() },
+                    onConfirmarEmailClick = { buscaSenha(cartaoExtra) },
+                    onAutenticarClick = {
+                        val emailStr = emailApp
+                        val senhaStr = senhaApp
+                        if (emailStr != null && senhaStr != null) {
+                            isLoading = true
+                            mAuth?.signInWithEmailAndPassword(emailStr, senhaStr)
+                                ?.addOnCompleteListener { task ->
+                                    isLoading = false
+                                    mUser = mAuth?.currentUser
+                                    if (task.isSuccessful && mUser != null) {
+                                        reautenticar(mUser, emailStr)
+                                        isAutenticarEnabled = false
+                                        isRedefinirEnabled = true
+                                    } else {
+                                        val error = task.exception?.message ?: "Erro na autenticação"
+                                        Toast.makeText(
+                                            this@MainActivityRedefinirSenha,
+                                            error,
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                }
+                        }
+                    },
+                    onRedefinirClick = {
+                        val random = Random()
+                        val randomNum = random.nextInt((999999 - 111111) + 1) + 111111
+                        val novasenha = randomNum.toString()
+                        val emailDestino = emailState.trim()
+
+                        mUser?.let { currentUser ->
+                            redefinirSenha(currentUser, novasenha, emailDestino, matricula, empregador)
+                        }
+                    }
+                )
             }
         }
     }
@@ -158,12 +176,14 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
     }
 
     private fun buscaSenha(cartao: String?) {
+        isLoading = true
         val urlm = getString(R.string.HOST) + "localiza_senha_associado_app.php"
         requestQueue = Volley.newRequestQueue(applicationContext)
 
         val stringRequest = object : StringRequest(
             Method.POST, urlm,
             { response ->
+                isLoading = false
                 try {
                     val campos = JSONObject(response)
                     val existeCartao = campos.optString("existe_cartao", "false")
@@ -174,27 +194,35 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
                         empregador = campos.optString("empregador", "")
                         nomeTitular = campos.optString("nome", "")
 
-                        if (editEmailRedefinir.text.toString().trim() == emailApp?.trim()) {
-                            editTitular.setText(nomeTitular)
-                            btnConfirmarEmail.isEnabled = false
-                            btnAutenticar.isEnabled = true
-                            editEmailRedefinir.isEnabled = false
+                        if (emailState.trim() == emailApp?.trim()) {
+                            titularState = nomeTitular.orEmpty()
+                            isConfirmarEmailEnabled = false
+                            isAutenticarEnabled = true
+                            isEmailEnabled = false
 
-                            AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.FLAT, DialogType.SUCCESS).apply {
+                            AestheticDialog.Builder(
+                                this@MainActivityRedefinirSenha,
+                                DialogStyle.FLAT,
+                                DialogType.SUCCESS
+                            ).apply {
                                 setTitle("Atenção!")
                                 setMessage("E-mail confirmado com sucesso!")
                                 setCancelable(false)
                                 setDarkMode(true)
-                                setGravity(android.view.Gravity.CENTER)
+                                setGravity(Gravity.CENTER)
                                 setAnimation(DialogAnimation.SHRINK)
                                 setOnClickListener(object : OnDialogClickListener {
                                     override fun onClick(builder: AestheticDialog.Builder) {
-                                        AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.RAINBOW, DialogType.INFO).apply {
+                                        AestheticDialog.Builder(
+                                            this@MainActivityRedefinirSenha,
+                                            DialogStyle.RAINBOW,
+                                            DialogType.INFO
+                                        ).apply {
                                             setTitle("Atenção!")
                                             setMessage("Click no botão Confirmar o nome do titular!")
                                             setCancelable(false)
                                             setDarkMode(true)
-                                            setGravity(android.view.Gravity.CENTER)
+                                            setGravity(Gravity.CENTER)
                                             setAnimation(DialogAnimation.SHRINK)
                                             show()
                                         }
@@ -204,23 +232,31 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
                                 show()
                             }
                         } else {
-                            AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.RAINBOW, DialogType.ERROR).apply {
+                            AestheticDialog.Builder(
+                                this@MainActivityRedefinirSenha,
+                                DialogStyle.RAINBOW,
+                                DialogType.ERROR
+                            ).apply {
                                 setTitle("Atenção!")
                                 setMessage("O e-mail digitado não é igual ao e-mail cadastrado!")
                                 setCancelable(false)
                                 setDarkMode(true)
-                                setGravity(android.view.Gravity.CENTER)
+                                setGravity(Gravity.CENTER)
                                 setAnimation(DialogAnimation.SHRINK)
                                 show()
                             }
                         }
                     } else {
-                        AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.FLAT, DialogType.ERROR).apply {
+                        AestheticDialog.Builder(
+                            this@MainActivityRedefinirSenha,
+                            DialogStyle.FLAT,
+                            DialogType.ERROR
+                        ).apply {
                             setTitle("Atenção!")
                             setMessage("O cartão está incorreto !!!")
                             setCancelable(false)
                             setDarkMode(true)
-                            setGravity(android.view.Gravity.CENTER)
+                            setGravity(Gravity.CENTER)
                             setAnimation(DialogAnimation.SHRINK)
                             setOnClickListener(object : OnDialogClickListener {
                                 override fun onClick(builder: AestheticDialog.Builder) {
@@ -236,9 +272,10 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
                 }
             },
             { volleyError ->
+                isLoading = false
                 val message = when (volleyError) {
                     is NetworkError, is AuthFailureError, is TimeoutError -> "Não está conectado a Internet"
-                    is ServerError -> "Servidor indisponivel. por favor tente dentro de alguns minutos"
+                    is ServerError -> "Servidor indisivel. por favor tente dentro de alguns minutos"
                     is ParseError -> "Erro gerado! por favor, tente mais tarde"
                     else -> "Erro na conexão"
                 }
@@ -264,21 +301,29 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
             val credential = EmailAuthProvider.getCredential(emailApp, currentSenhaApp)
             firebaseUser.reauthenticate(credential).addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.FLAT, DialogType.SUCCESS).apply {
+                    AestheticDialog.Builder(
+                        this@MainActivityRedefinirSenha,
+                        DialogStyle.FLAT,
+                        DialogType.SUCCESS
+                    ).apply {
                         setTitle("Atenção!")
                         setMessage("O nome do titular foi comfirmado com sucesso!")
                         setCancelable(false)
                         setDarkMode(true)
-                        setGravity(android.view.Gravity.CENTER)
+                        setGravity(Gravity.CENTER)
                         setAnimation(DialogAnimation.SHRINK)
                         setOnClickListener(object : OnDialogClickListener {
                             override fun onClick(builder: AestheticDialog.Builder) {
-                                AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.RAINBOW, DialogType.INFO).apply {
+                                AestheticDialog.Builder(
+                                    this@MainActivityRedefinirSenha,
+                                    DialogStyle.RAINBOW,
+                                    DialogType.INFO
+                                ).apply {
                                     setTitle("Atenção!")
                                     setMessage("Click no botão Redefinir a senha!")
                                     setCancelable(false)
                                     setDarkMode(true)
-                                    setGravity(android.view.Gravity.CENTER)
+                                    setGravity(Gravity.CENTER)
                                     setAnimation(DialogAnimation.SHRINK)
                                     show()
                                 }
@@ -290,12 +335,16 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
                 }
             }
         } else {
-            AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.FLAT, DialogType.ERROR).apply {
+            AestheticDialog.Builder(
+                this@MainActivityRedefinirSenha,
+                DialogStyle.FLAT,
+                DialogType.ERROR
+            ).apply {
                 setTitle("Atenção!")
                 setMessage("Identificanos que voce nunca fez login do app Makecard neste celular, é necessário que se faça o primeiro login, antes de redefinir a senha.")
                 setCancelable(false)
                 setDarkMode(true)
-                setGravity(android.view.Gravity.CENTER)
+                setGravity(Gravity.CENTER)
                 setAnimation(DialogAnimation.SHRINK)
                 setOnClickListener(object : OnDialogClickListener {
                     override fun onClick(builder: AestheticDialog.Builder) {
@@ -308,17 +357,29 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
         }
     }
 
-    private fun redefinirSenha(firebaseUser: FirebaseUser, novasenha: String, emaildestino: String, matricula: String?, empregador: String?) {
+    private fun redefinirSenha(
+        firebaseUser: FirebaseUser,
+        novasenha: String,
+        emaildestino: String,
+        matricula: String?,
+        empregador: String?
+    ) {
+        isLoading = true
         firebaseUser.updatePassword(novasenha).addOnCompleteListener { task ->
+            isLoading = false
             if (task.isSuccessful) {
                 atualizaSenhaAssociado(matricula, empregador, novasenha)
 
-                AestheticDialog.Builder(this@MainActivityRedefinirSenha, DialogStyle.FLAT, DialogType.SUCCESS).apply {
+                AestheticDialog.Builder(
+                    this@MainActivityRedefinirSenha,
+                    DialogStyle.FLAT,
+                    DialogType.SUCCESS
+                ).apply {
                     setTitle("Parabens!")
                     setMessage("A nova senha foi encaminhada no e-mail cadastrado: $emaildestino !!!")
                     setCancelable(false)
                     setDarkMode(true)
-                    setGravity(android.view.Gravity.CENTER)
+                    setGravity(Gravity.CENTER)
                     setAnimation(DialogAnimation.SHRINK)
                     setOnClickListener(object : OnDialogClickListener {
                         override fun onClick(builder: AestheticDialog.Builder) {
@@ -331,7 +392,11 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
 
                 sendEmail(novasenha, emaildestino)
             } else {
-                Toast.makeText(this@MainActivityRedefinirSenha, task.exception?.message ?: "Erro ao atualizar senha", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this@MainActivityRedefinirSenha,
+                    task.exception?.message ?: "Erro ao atualizar senha",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -341,8 +406,8 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
         requestQueue = Volley.newRequestQueue(this@MainActivityRedefinirSenha)
         val stringRequest = object : StringRequest(
             Method.POST, urlm,
-            { response -> },
-            { error -> }
+            { _ -> },
+            { _ -> }
         ) {
             override fun getParams(): Map<String, String> {
                 val map = HashMap<String, String>()
@@ -393,7 +458,8 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
     }
 
     private fun emailHtml(senhaX: String) {
-        mensagemEmail = "<!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.0 Transitional//EN' 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd'>" +
+        mensagemEmail =
+            "<!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.0 Transitional//EN' 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd'>" +
                 "<html xmlns='http://www.w3.org/1999/xhtml' xmlns:o='urn:schemas-microsoft-com:office:office'>" +
                 "<head><meta charset='UTF-8'><meta content='width=device-width, initial-scale=1' name='viewport'></head>" +
                 "<body><p>Segue a nova senha para acesso ao App e site Makecard.</p><h2>$senhaX</h2><p>Atenciosamente,<br>Makecard Tecnologia</p></body></html>"
@@ -405,5 +471,126 @@ class MainActivityRedefinirSenha : AppCompatActivity() {
 
         @JvmStatic
         var myAppDatabase: RoomDB? = null
+    }
+}
+
+@Composable
+fun RedefinirSenhaScreen(
+    email: String,
+    onEmailChange: (String) -> Unit,
+    titular: String,
+    isEmailEnabled: Boolean,
+    isConfirmarEmailEnabled: Boolean,
+    isAutenticarEnabled: Boolean,
+    isRedefinirEnabled: Boolean,
+    isLoading: Boolean,
+    onBackClick: () -> Unit,
+    onConfirmarEmailClick: () -> Unit,
+    onAutenticarClick: () -> Unit,
+    onRedefinirClick: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            MakecardTopBar(
+                title = "MAKECARD",
+                onBackClick = onBackClick
+            )
+        }
+    ) { innerPadding ->
+        MakecardWaveBackground(
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Image(
+                    painter = rememberMakecardDrawablePainter(id = R.mipmap.ic_launcher_round),
+                    contentDescription = "MakeCard",
+                    modifier = Modifier
+                        .size(96.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+
+                Text(
+                    text = "Informe o e-mail cadastrado para receber a nova senha",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MakecardDarkGreen,
+                    textAlign = TextAlign.Center
+                )
+
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = onEmailChange,
+                    enabled = isEmailEnabled && !isLoading,
+                    label = { Text(text = stringResource(R.string.e_mail)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                MakecardPrimaryButton(
+                    text = stringResource(R.string.confirmar_o_email_digitado),
+                    onClick = onConfirmarEmailClick,
+                    enabled = isConfirmarEmailEnabled,
+                    isLoading = isLoading && isConfirmarEmailEnabled
+                )
+
+                OutlinedTextField(
+                    value = titular,
+                    onValueChange = {},
+                    enabled = false,
+                    label = { Text(text = stringResource(R.string.titular)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                MakecardPrimaryButton(
+                    text = stringResource(R.string.confirma_o_nome_do_tilular),
+                    onClick = onAutenticarClick,
+                    enabled = isAutenticarEnabled,
+                    isLoading = isLoading && isAutenticarEnabled
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                MakecardPrimaryButton(
+                    text = stringResource(R.string.redefinir),
+                    onClick = onRedefinirClick,
+                    enabled = isRedefinirEnabled,
+                    isLoading = isLoading && isRedefinirEnabled
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RedefinirSenhaScreenPreview() {
+    MakecardTheme {
+        RedefinirSenhaScreen(
+            email = "usuario@makecard.com.br",
+            onEmailChange = {},
+            titular = "JOÃO DA SILVA",
+            isEmailEnabled = true,
+            isConfirmarEmailEnabled = true,
+            isAutenticarEnabled = false,
+            isRedefinirEnabled = false,
+            isLoading = false,
+            onBackClick = {},
+            onConfirmarEmailClick = {},
+            onAutenticarClick = {},
+            onRedefinirClick = {}
+        )
     }
 }

@@ -1,6 +1,5 @@
 package br.com.makecard
 
-import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -33,6 +32,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -301,45 +301,4 @@ fun iniciarCompose(
 }
 
 @Composable
-private fun rememberDrawablePainter(@DrawableRes id: Int): Painter {
-    val context = LocalContext.current
-    val imageBitmap = remember(id, context) {
-        try {
-            BitmapFactory.decodeResource(context.resources, id)?.asImageBitmap()
-        } catch (_: Exception) {
-            null
-        }
-    }
-    if (imageBitmap != null) {
-        return remember(imageBitmap) { BitmapPainter(imageBitmap) }
-    }
-    val drawable: Drawable? = remember(id, context) {
-        try {
-            context.getDrawable(id)
-        } catch (_: Exception) {
-            null
-        }
-    }
-    return remember(drawable) {
-        object : Painter() {
-            override val intrinsicSize: Size
-                get() {
-                    val w = drawable?.intrinsicWidth ?: -1
-                    val h = drawable?.intrinsicHeight ?: -1
-                    return Size(
-                        if (w > 0) w.toFloat() else 1080f,
-                        if (h > 0) h.toFloat() else 1920f
-                    )
-                }
-
-            override fun DrawScope.onDraw() {
-                drawable?.let {
-                    it.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                    drawIntoCanvas { canvas ->
-                        it.draw(canvas.nativeCanvas)
-                    }
-                }
-            }
-        }
-    }
-}
+private fun rememberDrawablePainter(@DrawableRes id: Int): Painter = br.com.makecard.ui.components.rememberMakecardDrawablePainter(id = id)

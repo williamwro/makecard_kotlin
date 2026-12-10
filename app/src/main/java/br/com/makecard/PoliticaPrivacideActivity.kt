@@ -2,49 +2,40 @@ package br.com.makecard
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.viewinterop.AndroidView
+import br.com.makecard.ui.components.MakecardTopBar
+import br.com.makecard.ui.theme.MakecardTheme
 
 class PoliticaPrivacideActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_politica_privacide)
-
-        val root = findViewById<View>(R.id.container_politica_privacidade)
-        root?.let { v ->
-            ViewCompat.setOnApplyWindowInsetsListener(v) { view, insets ->
-                val statusBarInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-                val navBarInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-                view.setPadding(view.paddingLeft, statusBarInsets.top, view.paddingRight, navBarInsets.bottom)
-                insets
+        setContent {
+            MakecardTheme {
+                PoliticaPrivacidadeScreen(
+                    onBackClick = { handleBackNavigation() }
+                )
             }
         }
+    }
 
-        val webView = findViewById<WebView>(R.id.wv_content)
-        webView?.apply {
-            settings.javaScriptEnabled = true
-            loadUrl("file:///android_asset/politica_privacidade.html")
-            settings.builtInZoomControls = true
-            settings.useWideViewPort = true
-            webViewClient = WebViewClient()
-        }
-
-        val toolbar = findViewById<Toolbar>(R.id.toolbar)
-        setSupportActionBar(toolbar)
-
-        supportActionBar?.apply {
-            setDisplayHomeAsUpEnabled(true)
-            val drawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_arrow_back_black_24dp, null)
-            setHomeAsUpIndicator(drawable)
-            setDisplayShowHomeEnabled(true)
-            title = "Política de privacidade"
+    private fun handleBackNavigation() {
+        if (isTaskRoot) {
+            finish()
+        } else {
+            val intent = Intent(this@PoliticaPrivacideActivity, TelaMenuActivity::class.java)
+            startActivity(intent)
         }
     }
 
@@ -57,5 +48,49 @@ class PoliticaPrivacideActivity : AppCompatActivity() {
             startActivity(intent)
             true
         }
+    }
+}
+
+@Composable
+fun PoliticaPrivacidadeScreen(
+    onBackClick: () -> Unit,
+    previewMode: Boolean = false
+) {
+    Scaffold(
+        topBar = {
+            MakecardTopBar(
+                title = "Política de privacidade",
+                onBackClick = onBackClick
+            )
+        }
+    ) { innerPadding ->
+        if (!previewMode) {
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                factory = { context ->
+                    WebView(context).apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                        settings.javaScriptEnabled = true
+                        settings.builtInZoomControls = true
+                        settings.useWideViewPort = true
+                        webViewClient = WebViewClient()
+                        loadUrl("file:///android_asset/politica_privacidade.html")
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PoliticaPrivacidadeScreenPreview() {
+    MakecardTheme {
+        PoliticaPrivacidadeScreen(onBackClick = {}, previewMode = true)
     }
 }
