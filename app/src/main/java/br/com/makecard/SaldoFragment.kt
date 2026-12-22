@@ -95,26 +95,41 @@ class SaldoFragment : Fragment() {
     }
 
     private fun carregarDadosIntent() {
-        val intent = activity?.intent ?: return
-        matricula = intent.getStringExtra("matricula")
-        nomeAssociadoString = intent.getStringExtra("nome")
-        cep = intent.getStringExtra("cep")
-        endereco = intent.getStringExtra("endereco")
-        numero = intent.getStringExtra("numero")
-        bairro = intent.getStringExtra("bairro")
-        cidade = intent.getStringExtra("cidade")
-        estado = intent.getStringExtra("estado")
-        celzap = intent.getStringExtra("celzap")
-        email = intent.getStringExtra("email")
-        cpf = intent.getStringExtra("cpf")
-        cel = intent.getStringExtra("cel")
-        empregador = intent.getStringExtra("empregador")
-        senha = intent.getStringExtra("senha")
-        cartao = intent.getStringExtra("cartao")
-        codSituacao2 = intent.getStringExtra("cod_situacao2")
-        mesCorrente = intent.getStringExtra("Mes_Corrente")
-        gps = intent.getStringExtra("gps")
-        limite = intent.getStringExtra("limite")
+        val activityMenu = activity as? Home2ActivityMenu
+        if (activityMenu != null) {
+            matricula = activityMenu.matricula
+            empregador = activityMenu.empregador
+            limite = activityMenu.limite
+            nomeAssociadoString = activityMenu.nome_associado_string
+            cartao = activityMenu.cartao
+            mesCorrente = activityMenu.Mes_Corrente
+            email = activityMenu.email
+            cpf = activityMenu.cpf
+            senha = activityMenu.senha
+        }
+
+        val intent = activity?.intent
+        if (intent != null) {
+            if (matricula.isNullOrEmpty()) matricula = intent.getStringExtra("matricula")
+            if (nomeAssociadoString.isNullOrEmpty()) nomeAssociadoString = intent.getStringExtra("nome")
+            if (cep.isNullOrEmpty()) cep = intent.getStringExtra("cep")
+            if (endereco.isNullOrEmpty()) endereco = intent.getStringExtra("endereco")
+            if (numero.isNullOrEmpty()) numero = intent.getStringExtra("numero")
+            if (bairro.isNullOrEmpty()) bairro = intent.getStringExtra("bairro")
+            if (cidade.isNullOrEmpty()) cidade = intent.getStringExtra("cidade")
+            if (estado.isNullOrEmpty()) estado = intent.getStringExtra("estado")
+            if (celzap.isNullOrEmpty()) celzap = intent.getStringExtra("celzap")
+            if (email.isNullOrEmpty()) email = intent.getStringExtra("email")
+            if (cpf.isNullOrEmpty()) cpf = intent.getStringExtra("cpf")
+            if (cel.isNullOrEmpty()) cel = intent.getStringExtra("cel")
+            if (empregador.isNullOrEmpty()) empregador = intent.getStringExtra("empregador")
+            if (senha.isNullOrEmpty()) senha = intent.getStringExtra("senha")
+            if (cartao.isNullOrEmpty()) cartao = intent.getStringExtra("cartao")
+            if (codSituacao2.isNullOrEmpty()) codSituacao2 = intent.getStringExtra("cod_situacao2")
+            if (mesCorrente.isNullOrEmpty()) mesCorrente = intent.getStringExtra("Mes_Corrente")
+            if (gps.isNullOrEmpty()) gps = intent.getStringExtra("gps")
+            if (limite.isNullOrEmpty()) limite = intent.getStringExtra("limite")
+        }
 
         if (!nomeAssociadoString.isNullOrBlank()) {
             nomeAssociadoState = nomeAssociadoString!!

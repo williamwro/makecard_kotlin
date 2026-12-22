@@ -75,6 +75,7 @@ class Home2ActivityMenu : AppCompatActivity() {
     @JvmField var matricula: String? = ""
     @JvmField var cpf: String? = ""
     @JvmField var empregador: String? = ""
+    @JvmField var limite: String? = ""
 
     private lateinit var mAuth: FirebaseAuth
     private lateinit var firebaseFirestore: FirebaseFirestore
@@ -99,6 +100,7 @@ class Home2ActivityMenu : AppCompatActivity() {
             cpf = savedInstanceState.getString("cpf", "")
             empregador = savedInstanceState.getString("empregador", "")
             senha = savedInstanceState.getString("senha", "")
+            limite = savedInstanceState.getString("limite", "")
             selectedTabIndex = savedInstanceState.getInt("selected_tab", 0)
         } else {
             intent?.let { i ->
@@ -111,6 +113,7 @@ class Home2ActivityMenu : AppCompatActivity() {
                 cpf = i.getStringExtra("cpf") ?: ""
                 empregador = i.getStringExtra("empregador") ?: ""
                 senha = i.getStringExtra("senha") ?: ""
+                limite = i.getStringExtra("limite") ?: ""
             }
         }
 
@@ -171,6 +174,7 @@ class Home2ActivityMenu : AppCompatActivity() {
         outState.putString("cpf", cpf)
         outState.putString("empregador", empregador)
         outState.putString("senha", senha)
+        outState.putString("limite", limite)
         outState.putInt("selected_tab", selectedTabIndex)
     }
 
